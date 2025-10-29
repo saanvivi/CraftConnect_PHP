@@ -31,5 +31,5 @@
     } catch (e) { console.error(e); }
   }
 </script>
-<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=init" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<?= getenv('GOOGLE_MAPS_API_KEY') ?>&callback=init" async defer></script>
 <?php include __DIR__.'/../includes/footer.php'; ?>
