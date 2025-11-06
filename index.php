@@ -6,8 +6,8 @@
       <h1>Discover India’s <span style="color:var(--brand)">handloom</span>, <span style="color:var(--accent)">craft</span> and <span style="color:#7c3aed">art</span>, straight from the makers.</h1>
       <p>From Kanchipuram silks and Pochampally ikat to Channapatna toys and Blue Pottery — explore stories woven by artisans across India.</p>
       <div style="display:flex;gap:.8rem;margin-top:1rem">
-        <a class="btn" href="/buyer/browse.php">Start Shopping</a>
-        <a class="btn secondary" href="/map/store_locator.php">Find Nearby Stores</a>
+        <a class="btn" href="/CraftConnect_PHP/buyer/browse.php">Start Shopping</a>
+        <a class="btn secondary" href="/CraftConnect_PHP/map/store_locator.php">Find Nearby Stores</a>
       </div>
       <div style="margin-top:1.2rem" class="cat-row">
         <span class="chip">Handloom</span>
@@ -20,10 +20,10 @@
     </div>
     <div class="card">
       <div class="gallery">
-        <img src="/assets/images/hero1.jpg" alt="Handloom weaving" />
-        <img src="/assets/images/hero2.jpg" alt="Block-printed fabric" />
-        <img src="/assets/images/hero3.jpg" alt="Terracotta pottery" />
-        <img src="/assets/images/hero4.jpg" alt="Channapatna toys" />
+        <img src="/CraftConnect_PHP/assets/images/hero1.jpg" alt="Handloom weaving" />
+        <img src="/CraftConnect_PHP/assets/images/hero2.jpg" alt="Block-printed fabric" />
+        <img src="/CraftConnect_PHP/assets/images/hero3.jpg" alt="Terracotta pottery" />
+        <img src="/CraftConnect_PHP/assets/images/hero4.jpg" alt="Channapatna toys" />
       </div>
     </div>
   </div>
@@ -35,7 +35,7 @@
   <div class="cards">
     <!-- Example static cards (replace via backend) -->
     <article class="card">
-      <img src="/assets/images/feat1.jpg" alt="Pochampally Ikat Saree" />
+      <img src="/CraftConnect_PHP/assets/images/feat1.jpg" alt="Pochampally Ikat Saree" />
       <div class="body">
         <div class="title">Pochampally Ikat Saree</div>
         <div class="meta">Telangana • Handloom</div>
@@ -44,7 +44,7 @@
       </div>
     </article>
     <article class="card">
-      <img src="/assets/images/feat2.jpg" alt="Blue Pottery Vase" />
+      <img src="/CraftConnect_PHP/assets/images/feat2.jpg" alt="Blue Pottery Vase" />
       <div class="body">
         <div class="title">Jaipur Blue Pottery Vase</div>
         <div class="meta">Rajasthan • Pottery</div>
@@ -53,7 +53,7 @@
       </div>
     </article>
     <article class="card">
-      <img src="/assets/images/feat3.jpg" alt="Bamboo Basket" />
+      <img src="/CraftConnect_PHP/assets/images/feat3.jpg" alt="Bamboo Basket" />
       <div class="body">
         <div class="title">Naga Bamboo Basket</div>
         <div class="meta">Nagaland • Bamboo</div>

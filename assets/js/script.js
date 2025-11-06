@@ -47,3 +47,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+// Function to show the "Item Added" popup
+export function showCartNotification() {
+    const notification = document.getElementById('cart-notification');
+    if (!notification) return;
+
+    notification.style.opacity = '1';
+    notification.style.visibility = 'visible';
+
+    // Hide it after 3 seconds
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.visibility = 'hidden';
+    }, 3000);
+}

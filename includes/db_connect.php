@@ -1,7 +1,14 @@
 <?php
-// MongoDB PHP driver required. Backend to replace with real connection.
-// composer require mongodb/mongodb or enable MongoDB extension.
-$mongoUri = getenv('MONGO_URI') ?: 'mongodb://localhost:27017';
-$client = new MongoDB\Client($mongoUri);
-$db = $client->selectDatabase('craftconnect');
+try {
+    // your real connection string from MongoDB Atlas:
+    $uri = "mongodb+srv://saanvivi:v1v1x@cluster0.yusxaja.mongodb.net/";
+    $dbName = "craftconnect"; // your database name
+
+    // connect directly using the MongoDB driver
+    $manager = new MongoDB\Driver\Manager($uri);
+
+    //echo "<p>✅ MongoDB connection successful!</p>";
+} catch (Exception $e) {
+    echo "<p>❌ Connection failed: " . $e->getMessage() . "</p>";
+}
 ?>

@@ -5,3 +5,4 @@ $stores = iterator_to_array($db->stores->find([], [ 'projection' => [ 'store_nam
 // Normalize ObjectId to string
 foreach ($stores as &$s) { if (isset($s['_id'])) $s['_id'] = (string)$s['_id']; }
 echo json_encode($stores);
+
