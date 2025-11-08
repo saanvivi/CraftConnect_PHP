@@ -1,7 +1,7 @@
 <?php
 try {
     // your real connection string from MongoDB Atlas:
-    $uri = "mongodb+srv://<cluster>:<password>@<cluster>.mongodb.net/";
+    $uri = "mongodb+srv://<username>:<password>@<cluster>.mongodb.net/";
     $dbName = "craftconnect"; // your database name
 
     // connect directly using the MongoDB driver
