@@ -2,6 +2,8 @@
 
 const CART_API_URL = '/CraftConnect_PHP/api/cart_handler.php'; 
 
+// --- Utilities ---
+
 export function showCartNotification() {
     const notification = document.getElementById('cart-notification');
     if (!notification) return;
@@ -15,55 +17,96 @@ export function showCartNotification() {
     }, 3000);
 }
 
+export function calculateCartTotal(cart) {
+    // Calculates total from the fetched cart array
+    return cart.reduce((total, item) => total + (item.price * item.qty), 0);
+}
+
+
+// --- API Handlers (CRUD) ---
+
+// Used by browse.php (POST)
 export async function addToCart(productId, name, price, qty = 1) {
     try {
         const response = await fetch(CART_API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                product_id: productId,
-                name: name,
-                price: price,
-                qty: qty,
-            }),
+            body: JSON.stringify({ product_id: productId, name: name, price: price, qty: qty }),
         });
 
         const data = await response.json();
-
         if (!response.ok || !data.success) {
-            throw new Error(data.error || `Server communication failed: Status ${response.status}`);
+            throw new Error(data.error || `Server failed: Status ${response.status}`);
         }
-
-        console.log('Item added successfully:', data.message);
         showCartNotification(); 
         return true;
 
     } catch (error) {
         console.error("AJAX Error during addToCart:", error); 
-        // This alert is now robust and will fire for any failure
         alert(`❌ Failed to Add to Cart. Server Response:\n\n${error.message}`); 
         return false;
     }
 }
 
-// NOTE: Add your fetchCart, updateCartItem, and removeCartItem functions here as well.
-// Example placeholder for fetchCart (essential for cart.php)
+// Used by cart.php (GET)
 export async function fetchCart() {
-    const CART_API_URL = '/CraftConnect_PHP/api/cart_handler.php'; 
-
     try {
-        // Fetch using GET method (handled by the PHP file)
         const response = await fetch(CART_API_URL);
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.error || "Failed to fetch cart data from server.");
+            console.error("Fetch Cart failed:", data.error);
+            return []; 
         }
-        
-        // This returns the array of items
         return data.cart || []; 
     } catch (error) {
-        console.error("Fetch Cart Error:", error);
+        console.error("Network Error during fetchCart:", error);
         return [];
+    }
+}
+
+// Used by cart.php quantity input (POST)
+export async function updateCartItem(productId, newQty) {
+    try {
+        const response = await fetch(CART_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            // Note: We don't send name/price, relying on PHP to use section 3 logic
+            body: JSON.stringify({ product_id: productId, qty: newQty }), 
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || `Update failed: Status ${response.status}`);
+        }
+        return true;
+
+    } catch (error) {
+        console.error("AJAX Error during updateCartItem:", error);
+        alert(`❌ Failed to update quantity: ${error.message}`);
+        return false;
+    }
+}
+
+// Used by cart.php remove button (POST)
+export async function removeCartItem(productId) {
+    try {
+        const response = await fetch(CART_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            // Send qty: 0 to trigger the $pull logic in PHP
+            body: JSON.stringify({ product_id: productId, qty: 0 }), 
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || `Removal failed: Status ${response.status}`);
+        }
+        return true;
+
+    } catch (error) {
+        console.error("AJAX Error during removeCartItem:", error);
+        alert(`❌ Failed to remove item: ${error.message}`);
+        return false;
     }
 }

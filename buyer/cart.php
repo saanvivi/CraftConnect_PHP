@@ -1,7 +1,7 @@
 <?php 
 session_start();
-// Security Check (same as before)
-if (empty($_SESSION['logged_in']) || $_SESSION['user_role'] !== 'buyer') {
+// Security Check
+if (empty($_SESSION['logged_in']) || ($_SESSION['user_role'] ?? 'guest') !== 'buyer') {
     header("Location: ../auth/login.php"); 
     exit();
 }
@@ -23,12 +23,12 @@ include __DIR__.'/../includes/header.php';
                 </tr>
             </thead>
             <tbody>
-                </tbody>
+            </tbody>
         </table>
         
         <div style="display:flex;justify-content:flex-end;gap:1rem;margin-top:1.5rem">
             <strong id="cartTotal" style="font-size:1.2rem; align-self: flex-end;"></strong>
-            <a class="btn" id="checkoutBtn" href="/buyer/checkout.php">Checkout</a>
+            <a class="btn" id="checkoutBtn" href="/CraftConnect_PHP/buyer/checkout.php">Checkout</a>
         </div>
     </div>
     
@@ -38,8 +38,8 @@ include __DIR__.'/../includes/header.php';
 </section>
 
 <script type="module">
-    // IMPORTANT: These functions must be updated to use AJAX!
-    import { fetchCart, updateCartItem, removeCartItem, calculateCartTotal } from '/assets/js/api_cart.js'; 
+    // All necessary exports are now defined in api_cart.js
+    import { fetchCart, updateCartItem, removeCartItem, calculateCartTotal } from '/CraftConnect_PHP/assets/js/api_cart.js'; 
     
     const tbody = document.querySelector('#cartTable tbody');
     const cartContainer = document.getElementById('cartContainer');
@@ -47,40 +47,41 @@ include __DIR__.'/../includes/header.php';
     const cartEmptyMessage = document.getElementById('cartEmptyMessage');
 
     async function render() {
-    // 🔑 FIX: Await the server response (using the function defined in api_cart.js)
         const cart = await fetchCart(); 
-        const total = calculateCartTotal(cart); // Assuming calculateCartTotal is also imported
-        const empty = cart.length === 0;
+        const total = calculateCartTotal(cart); 
         
-        if (!cart || cart.length === 0) {
+        // Use cartContainer visibility for main display control
+        if (cart.length === 0) {
             cartContainer.style.display = 'none';
             cartEmptyMessage.style.display = 'block';
+            document.getElementById('cartTotal').textContent = `Total: ₹ 0.00`;
             return;
         }
 
-        let total = 0;
-        
-        tbody.innerHTML = cart.map(i => {
-            const subtotal = i.price * i.qty;
-            total += subtotal;
-            
-            return `
+        let rows = '';
+        for (const item of cart) {
+            const subtotal = item.price * item.qty;
+            rows += `
                 <tr>
-                    <td style="text-align: left;">${i.name}</td>
+                    <td style="text-align: left;">${item.name || 'N/A'}</td>
                     <td style="text-align: center;">
-                        <input type="number" min="1" max="100" value="${i.qty}" 
-                               style="width:70px; text-align: center;" data-qty="${i.product_id}"/>
+                        <input type="number" min="1" max="100" value="${item.qty}" 
+                               style="width:70px; text-align: center;" data-qty="${item.product_id}"/>
                     </td>
-                    <td style="text-align: right;">₹ ${i.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                    <td style="text-align: right;">₹ ${item.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                     <td style="text-align: right;">₹ ${subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                     <td style="text-align: center;">
-                        <button class="btn-action danger" data-remove="${i.product_id}">Remove</button>
+                        <button class="btn-action danger" data-remove="${item.product_id}">Remove</button>
                     </td>
                 </tr>`;
-        }).join('');
+        }
         
+        tbody.innerHTML = rows;
         document.getElementById('cartTotal').textContent = `Total: ₹ ${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+        
+        // Show cart and hide empty message
         cartContainer.style.display = 'block';
+        checkoutBtn.style.display = 'block'; 
         cartEmptyMessage.style.display = 'none';
     }
     
@@ -90,21 +91,23 @@ include __DIR__.'/../includes/header.php';
             const id = e.target.getAttribute('data-qty');
             const newQty = Math.max(1, parseInt(e.target.value || '1', 10));
             
-            // Send update to server
+            // Check if quantity changed before hitting the server
+            // NOTE: This relies on the database update logic being correct.
             await updateCartItem(id, newQty); 
-            render(); // Re-render after server update
+            render(); 
         }
     });
 
     tbody.addEventListener('click', async e => {
         if (e.target.matches('[data-remove]')) { 
             const id = e.target.getAttribute('data-remove');
-            // Send removal request to server
-            await removeCartItem(id); 
-            render(); // Re-render after server update
+            if (confirm("Are you sure you want to remove this item?")) {
+                 await removeCartItem(id); 
+                 render();
+            }
         }
     });
     
-render();
+    render();
 </script>
 <?php include __DIR__.'/../includes/footer.php'; ?>
